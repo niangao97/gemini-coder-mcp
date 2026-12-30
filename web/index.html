@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gemini-coder-mcp</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">G</span>
+      <div>
+        <strong>gemini-coder-mcp</strong>
+        <small id="versionLabel">local coding bridge</small>
+        <a id="repoLink" href="https://github.com/niangao97/gemini-coder-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+    <div class="status-cluster">
+      <span id="statusPill" class="pill">…</span>
+      <div class="mcp-chip">
+        <code id="mcpUrl">/mcp</code>
+        <button id="copyMcpBtn" class="ghost" type="button"></button>
+      </div>
+      <button id="pauseBtn" class="warn" type="button"></button>
+      <button id="langBtn" class="ghost" type="button">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card wizard" id="wizard">
+      <div class="wizard-head">
+        <h2 id="wizardTitle"></h2>
+        <button id="toggleWizard" class="ghost" type="button"></button>
+      </div>
+      <div id="wizardBody">
+        <article class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3 id="step1Title"></h3>
+            <p id="step1Help" class="muted"></p>
+            <div class="row">
+              <input id="workspaceInput" type="text" spellcheck="false">
+              <button id="browseBtn" class="ghost" type="button"></button>
+              <button id="saveWorkspaceBtn" class="primary" type="button"></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3 id="step2Title"></h3>
+            <div class="tabs" id="tunnelTabs">
+              <button class="tab active" data-mode="quick" type="button" id="tabQuick"></button>
+              <button class="tab" data-mode="named" type="button" id="tabNamed"></button>
+              <button class="tab" data-mode="custom" type="button" id="tabCustom"></button>
+            </div>
+            <div id="quickPanel" class="panel">
+              <div class="callout" id="quickCallout"></div>
+              <div class="row">
+                <button id="downloadCfBtn" class="ghost" type="button"></button>
+                <button id="startTunnelBtn" class="primary" type="button"></button>
+                <button id="stopTunnelBtn" class="ghost" type="button"></button>
+              </div>
+              <p id="cfStatus" class="muted"></p>
+            </div>
+            <div id="namedPanel" class="panel hidden">
+              <p id="namedHelp" class="muted"></p>
+              <label id="tokenLabel"></label>
+              <input id="namedToken" type="password" autocomplete="off">
+              <label id="hostLabel"></label>
+              <input id="namedHost" type="text" placeholder="mcp.example.com">
+              <div class="row">
+                <button id="startNamedBtn" class="primary" type="button"></button>
+              </div>
+            </div>
+            <div id="customPanel" class="panel hidden">
+              <p id="customHelp" class="muted"></p>
+              <input id="customUrl" type="text" placeholder="https://your-host.example/mcp">
+              <div class="row">
+                <button id="saveCustomBtn" class="primary" type="button"></button>
+              </div>
+            </div>
+            <div class="url-box">
+              <div>
+                <div class="muted" id="mcpLinkLabel"></div>
+                <code id="publicMcp">—</code>
+                <div id="localHint" class="hint hidden"></div>
+              </div>
+              <button id="copyPublicBtn" class="primary" type="button"></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3 id="step3Title"></h3>
+            <ol id="geminiSteps" class="guide"></ol>
+            <button id="copyPromptBtn" class="primary" type="button"></button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="approvalBanner" class="approval hidden"></section>
+
+    <section class="workbench">
+      <div class="tabs work-tabs">
+        <button class="tab active" data-panel="activity" type="button" id="tabActivity"></button>
+        <button class="tab" data-panel="changes" type="button" id="tabChanges"></button>
+        <button class="tab" data-panel="settings" type="button" id="tabSettings"></button>
+      </div>
+
+      <div class="split">
+        <div id="panel-activity" class="card panel-block">
+          <h3 id="activityTitle"></h3>
+          <div id="activityList" class="log"></div>
+        </div>
+
+        <div id="panel-changes" class="card panel-block">
+          <h3 id="changesTitle"></h3>
+          <div id="changesList"></div>
+        </div>
+      </div>
+
+      <div id="panel-settings" class="card panel-block hidden">
+        <h3 id="settingsTitle"></h3>
+        <label id="approvalLabel"></label>
+        <select id="approvalMode">
+          <option value="risky"></option>
+          <option value="all"></option>
+          <option value="auto"></option>
+        </select>
+        <p class="muted" id="securityNote"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="picker" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="pickerTitle"></h3>
+        <button id="closePicker" class="ghost" type="button">×</button>
+      </div>
+      <div class="picker-path">
+        <button id="pickerUp" class="ghost" type="button">↑</button>
+        <code id="pickerPath"></code>
+      </div>
+      <div id="pickerList" class="picker-list"></div>
+      <div class="row end">
+        <button id="pickerSelect" class="primary" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
